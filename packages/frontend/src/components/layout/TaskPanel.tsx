@@ -116,6 +116,12 @@ export function TaskPanel({
         const result = await api.taskOverview(pagePath)
         if (!cancelled) {
           setBoards(result.boards)
+          console.log(
+  result.tasks.map((t) => ({
+    title: t.title,
+    dueKeys: Object.keys(t).filter((k) => /due|date|deadline/i.test(k)),
+  })),
+)
           setTasks(result.tasks)
           setScope(result.scope)
           scopeRef.current = result.scope
@@ -162,10 +168,10 @@ export function TaskPanel({
   const allTasksByBoard = useMemo(() => taskGroupsByBoard(tasks), [tasks])
   const filteredTasks = useMemo(
     () => tasks.filter((task) => {
-        if (matchesTaskInfoFilters(task, taskFilters, searchRegex, showAssignees)) return true
-        if (hasSearchFilter && hasTaskFilters && matchesBoardSearch(searchRegex, task.boardTitle, task.boardPath)) return matchesTaskInfoFilters(task, taskFilters, undefined, showAssignees)
-        return false
-      }),
+      if (matchesTaskInfoFilters(task, taskFilters, searchRegex, showAssignees)) return true
+      if (hasSearchFilter && hasTaskFilters && matchesBoardSearch(searchRegex, task.boardTitle, task.boardPath)) return matchesTaskInfoFilters(task, taskFilters, undefined, showAssignees)
+      return false
+    }),
     [hasSearchFilter, hasTaskFilters, searchRegex, showAssignees, taskFilters, tasks],
   )
   const filteredTasksByBoard = useMemo(() => taskGroupsByBoard(filteredTasks), [filteredTasks])
@@ -200,6 +206,7 @@ export function TaskPanel({
     return { totalTasks, doneTasks, percent: completion(doneTasks, totalTasks) }
   }, [filtersApplied, isBoardScope, visibleBoards, visibleScopeTasks])
   const highOpenCount = useMemo(() => visibleScopeTasks.filter((task) => task.columnStatus !== 'done' && task.priority === 'high').length, [visibleScopeTasks])
+  const dueOpenCount = useMemo(() => visibleScopeTasks.filter((task) => task.columnStatus !== 'done' && Date.parse(task.dueAt ?? '') < Date.now()).length, [visibleScopeTasks])
   const waitingForCurrentPath = Boolean(pagePath && loadedPath !== pagePath)
 
   const createBoard = async (event: FormEvent) => {
@@ -382,7 +389,7 @@ export function TaskPanel({
     <>
       {mobileOpen && (
         <>
-          <button className="fixed inset-0 z-30 bg-overlay xl:hidden" onClick={onCloseMobile ?? (() => {})} aria-label="Close task panel" type="button" />
+          <button className="fixed inset-0 z-30 bg-overlay xl:hidden" onClick={onCloseMobile ?? (() => { })} aria-label="Close task panel" type="button" />
           {expandedPanel('panel fixed right-0 top-0 z-40 flex h-dvh w-[min(340px,calc(100vw-1.5rem))] flex-col overflow-hidden xl:hidden', true)}
         </>
       )}
@@ -640,6 +647,11 @@ function BoardColumnDistribution({
           const done = filtered ? (isDoneColumn(column) ? visibleTasks.length : 0) : column.done
           const open = Math.max(0, shown - done)
           const highOpen = visibleTasks.filter((task) => task.columnStatus !== 'done' && task.priority === 'high').length
+          const dueOpen = visibleTasks.filter((task) => {
+            if (task.columnStatus === 'done' || !task.dueAt) return false
+            const due = Date.parse(task.dueAt)
+            return Number.isFinite(due) && due < Date.now()
+          }).length
           const width = `${Math.round((shown / denominator) * 100)}%`
 
           return (
@@ -658,7 +670,9 @@ function BoardColumnDistribution({
               </div>
               <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wide text-text-muted">
                 <span>{done}/{shown} in Done</span>
-                {highOpen > 0 ? (
+                {dueOpen > 0 ? (
+                  <span className="text-danger">{dueOpen} due</span>
+                ) : highOpen > 0 ? (
                   <span className="text-danger">{highOpen} high</span>
                 ) : (
                   <span>{open} open</span>
