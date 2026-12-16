@@ -3,10 +3,12 @@ import type { CardPriority, CardType, KanbanCard, KanbanColumn, TaskInfo } from 
 export type TaskPriorityFilter = 'all' | CardPriority | 'none'
 export type TaskStateFilter = 'active' | 'archived' | 'all'
 export type TaskTypeFilter = 'all' | CardType
+export type TaskDueFilter = 'all' | 'none' | 'today' | 'tomorrow' | 'overdue'
 
 export interface TaskFilterValues {
   priorityFilter: TaskPriorityFilter
   typeFilter: TaskTypeFilter
+  dueFilter: TaskDueFilter
   assigneeFilter: string
   labelFilter: string
   stateFilter: TaskStateFilter
@@ -16,6 +18,7 @@ export interface TaskFilterValues {
 export const defaultTaskFilters: TaskFilterValues = {
   priorityFilter: 'all',
   typeFilter: 'all',
+  dueFilter: 'all',
   assigneeFilter: 'all',
   labelFilter: 'all',
   stateFilter: 'active',
@@ -37,11 +40,11 @@ export function compileSearchRegex(pattern: string) {
 }
 
 export function hasFilterValues(filters: TaskFilterValues) {
-  return filters.priorityFilter !== 'all' || filters.typeFilter !== 'all' || filters.assigneeFilter !== 'all' || filters.labelFilter !== 'all' || filters.stateFilter !== 'active' || filters.searchPattern.trim() !== ''
+  return filters.priorityFilter !== 'all' || filters.typeFilter !== 'all' || filters.dueFilter !== 'all' || filters.assigneeFilter !== 'all' || filters.labelFilter !== 'all' || filters.stateFilter !== 'active' || filters.searchPattern.trim() !== ''
 }
 
 export function hasAppliedFilters(filters: TaskFilterValues, regex?: RegExp) {
-  return filters.priorityFilter !== 'all' || filters.typeFilter !== 'all' || filters.assigneeFilter !== 'all' || filters.labelFilter !== 'all' || filters.stateFilter !== 'active' || Boolean(regex)
+  return filters.priorityFilter !== 'all' || filters.typeFilter !== 'all' || filters.dueFilter !== 'all' || filters.assigneeFilter !== 'all' || filters.labelFilter !== 'all' || filters.stateFilter !== 'active' || Boolean(regex)
 }
 
 function matchesPriority(priority: CardPriority | undefined, filter: TaskPriorityFilter) {
@@ -52,6 +55,12 @@ function matchesPriority(priority: CardPriority | undefined, filter: TaskPriorit
 
 function matchesType(type: CardType | undefined, filter: TaskTypeFilter) {
   return filter === 'all' || (type ?? 'task') === filter
+}
+
+function matchesDueDate(date: string | undefined, filter: string) {
+  if (filter === 'all') return true
+  if (filter === 'none') return false
+  
 }
 
 function matchesAssignee(assignees: string[] | undefined, filter: string) {
@@ -80,6 +89,7 @@ export function matchesTaskInfoFilters(task: TaskInfo, filters: TaskFilterValues
   return (
     matchesPriority(task.priority, filters.priorityFilter) &&
     matchesType(task.type, filters.typeFilter) &&
+    matchesDueDate(task.dueAt, filters.dueFilter) &&
     matchesAssignee(includeAssignees ? task.assignees : undefined, includeAssignees ? filters.assigneeFilter : 'all') &&
     matchesLabel(task.labels, filters.labelFilter) &&
     matchesState(task.archived, filters.stateFilter) &&
@@ -93,6 +103,7 @@ export function matchesKanbanCardFilters(card: KanbanCard, column: Pick<KanbanCo
   return (
     matchesPriority(card.priority, filters.priorityFilter) &&
     matchesType(card.type, filters.typeFilter) &&
+    matchesDueDate(card.dueAt, filters.dueFilter) &&
     matchesAssignee(includeAssignees ? card.assignees : undefined, includeAssignees ? filters.assigneeFilter : 'all') &&
     matchesLabel(card.labels, filters.labelFilter) &&
     matchesState(card.archived, filters.stateFilter) &&

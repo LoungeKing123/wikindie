@@ -84,6 +84,7 @@ export interface TaskInfo {
   columnId: string
   columnTitle: string
   columnStatus: KanbanColumnStatus
+  dueAt?: string
   columnIcon?: string
 }
 
@@ -471,6 +472,7 @@ function summarizeBoardWithTasks(pagePath: string, file: MarkdownFile): { summar
       columnId: column.id,
       columnTitle: column.title,
       columnStatus: column.status,
+      dueAt: card.dueAt,
       columnIcon: column.icon,
     })),
   )

@@ -76,6 +76,7 @@ export function TaskPanel({
   const setTree = useFilesStore((state) => state.setTree)
   const priorityFilter = useTaskFiltersStore((state) => state.priorityFilter)
   const typeFilter = useTaskFiltersStore((state) => state.typeFilter)
+  const dueFilter = useTaskFiltersStore((state) => state.dueFilter)
   const assigneeFilter = useTaskFiltersStore((state) => state.assigneeFilter)
   const labelFilter = useTaskFiltersStore((state) => state.labelFilter)
   const stateFilter = useTaskFiltersStore((state) => state.stateFilter)
@@ -83,6 +84,7 @@ export function TaskPanel({
   const setTaskFilterPath = useTaskFiltersStore((state) => state.setTaskFilterPath)
   const setPriorityFilter = useTaskFiltersStore((state) => state.setPriorityFilter)
   const setTypeFilter = useTaskFiltersStore((state) => state.setTypeFilter)
+  const setDueFilter = useTaskFiltersStore((state) => state.setDueFilter)
   const setAssigneeFilter = useTaskFiltersStore((state) => state.setAssigneeFilter)
   const setLabelFilter = useTaskFiltersStore((state) => state.setLabelFilter)
   const setStateFilter = useTaskFiltersStore((state) => state.setStateFilter)
@@ -151,13 +153,13 @@ export function TaskPanel({
   const isBoardScope = scope === 'board'
   const assigneeOptions = useMemo(() => (showAssignees ? uniqueAssignees(tasks) : []), [showAssignees, tasks])
   const labelOptions = useMemo(() => uniqueLabels(tasks), [tasks])
-  const taskFilters = useMemo<TaskFilterValues>(() => ({ priorityFilter, typeFilter, assigneeFilter: showAssignees ? assigneeFilter : 'all', labelFilter, stateFilter, searchPattern }), [assigneeFilter, labelFilter, priorityFilter, searchPattern, showAssignees, stateFilter, typeFilter])
+  const taskFilters = useMemo<TaskFilterValues>(() => ({ priorityFilter, typeFilter, dueFilter, assigneeFilter: showAssignees ? assigneeFilter : 'all', labelFilter, stateFilter, searchPattern }), [assigneeFilter, labelFilter, priorityFilter, searchPattern, showAssignees, stateFilter, typeFilter, dueFilter])
   const search = useMemo(() => compileSearchRegex(searchPattern), [searchPattern])
   const searchRegex = search.regex
   const searchError = search.error
   const hasFilterInput = hasFilterValues(taskFilters)
   const filtersApplied = hasAppliedFilters(taskFilters, searchRegex)
-  const hasTaskFilters = taskFilters.priorityFilter !== 'all' || taskFilters.typeFilter !== 'all' || taskFilters.assigneeFilter !== 'all' || taskFilters.labelFilter !== 'all' || taskFilters.stateFilter !== 'active'
+  const hasTaskFilters = taskFilters.priorityFilter !== 'all' || taskFilters.typeFilter !== 'all' || taskFilters.dueFilter !== 'all' || taskFilters.assigneeFilter !== 'all' || taskFilters.labelFilter !== 'all' || taskFilters.stateFilter !== 'active'
   const hasSearchFilter = Boolean(searchRegex)
   const allTasksByBoard = useMemo(() => taskGroupsByBoard(tasks), [tasks])
   const filteredTasks = useMemo(
@@ -331,12 +333,14 @@ export function TaskPanel({
               onSearchChange={setSearchPattern}
               onStateChange={setStateFilter}
               onTypeChange={setTypeFilter}
+              onDueChange={setDueFilter}
               priorityFilter={priorityFilter}
               searchError={searchError}
               searchPattern={searchPattern}
               showAssignees={showAssignees}
               stateFilter={stateFilter}
               typeFilter={typeFilter}
+              dueFilter={dueFilter}
               scope={scope}
             />
             {isBoardScope && boards[0] && (
@@ -456,12 +460,14 @@ function FilteringPanel({
   onSearchChange,
   onStateChange,
   onTypeChange,
+  onDueChange,
   priorityFilter,
   searchError,
   searchPattern,
   showAssignees,
   stateFilter,
   typeFilter,
+  dueFilter,
   scope,
 }: {
   assigneeFilter: string
@@ -476,12 +482,14 @@ function FilteringPanel({
   onSearchChange: (value: string) => void
   onStateChange: (value: TaskFilterValues['stateFilter']) => void
   onTypeChange: (value: TaskFilterValues['typeFilter']) => void
+  onDueChange: (value: TaskFilterValues['dueFilter']) => void
   priorityFilter: TaskFilterValues['priorityFilter']
   searchError: string
   searchPattern: string
   showAssignees: boolean
   stateFilter: TaskFilterValues['stateFilter']
   typeFilter: TaskFilterValues['typeFilter']
+  dueFilter: TaskFilterValues['dueFilter']
   scope: TaskOverviewScope
 }) {
   return (
@@ -533,6 +541,17 @@ function FilteringPanel({
             <option value="all">Tasks and bugs</option>
             <option value="bug">Bugs only</option>
             <option value="task">Tasks only</option>
+          </select>
+        </label>
+        <label className="grid gap-1 text-xs text-text-muted">
+          Due Date
+          <select
+            className="w-full rounded-md border border-border bg-input px-2 py-1.5 text-sm text-text outline-none transition focus:border-accent"
+            value={dueFilter}
+            onChange={(event) => onDueChange(event.target.value as TaskFilterValues['dueFilter'])}
+          >
+            <option value='all'>Whenever</option>
+            <option value='none'>No Due Date</option>
           </select>
         </label>
         {showAssignees && (

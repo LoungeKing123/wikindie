@@ -75,6 +75,7 @@ export function KanbanBoard({
   const isGuestMode = useGuestMode()
   const filterPagePath = useTaskFiltersStore((state) => state.pagePath)
   const priorityFilter = useTaskFiltersStore((state) => state.priorityFilter)
+  const dueFilter = useTaskFiltersStore((state) => state.dueFilter)
   const typeFilter = useTaskFiltersStore((state) => state.typeFilter)
   const assigneeFilter = useTaskFiltersStore((state) => state.assigneeFilter)
   const labelFilter = useTaskFiltersStore((state) => state.labelFilter)
@@ -108,8 +109,8 @@ export function KanbanBoard({
   const archivedCount = useMemo(() => board.columns.reduce((sum, column) => sum + column.cards.filter((card) => card.archived).length, 0), [board])
   const labelOptions = useMemo(() => uniqueLabels(board), [board])
   const taskFilters = useMemo<TaskFilterValues>(
-    () => (filterPagePath === path ? { priorityFilter, typeFilter, assigneeFilter: showAssignees ? assigneeFilter : 'all', labelFilter, stateFilter, searchPattern } : defaultTaskFilters),
-    [assigneeFilter, filterPagePath, labelFilter, path, priorityFilter, searchPattern, showAssignees, stateFilter, typeFilter],
+    () => (filterPagePath === path ? { priorityFilter, typeFilter, dueFilter, assigneeFilter: showAssignees ? assigneeFilter : 'all', labelFilter, stateFilter, searchPattern } : defaultTaskFilters),
+    [assigneeFilter, dueFilter, filterPagePath, labelFilter, path, priorityFilter, searchPattern, showAssignees, stateFilter, typeFilter],
   )
   const search = useMemo(() => compileSearchRegex(taskFilters.searchPattern), [taskFilters.searchPattern])
   const filtersApplied = hasAppliedFilters(taskFilters, search.regex)

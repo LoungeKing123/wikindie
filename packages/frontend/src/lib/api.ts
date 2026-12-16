@@ -112,6 +112,7 @@ export interface TaskInfo {
   comments?: TaskComment[]
   priority?: CardPriority
   type?: CardType
+  dueAt?: string
   assignees: string[]
   labels: string[]
   archived?: boolean

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { TreeNode } from './api'
-import { defaultTaskFilters, type TaskFilterValues, type TaskPriorityFilter, type TaskStateFilter, type TaskTypeFilter } from './taskFilters'
+import { defaultTaskFilters, TaskDueFilter, type TaskFilterValues, type TaskPriorityFilter, type TaskStateFilter, type TaskTypeFilter } from './taskFilters'
 
 export type Role = 'admin' | 'editor' | 'readonly'
 
@@ -32,6 +32,7 @@ interface TaskFiltersState extends TaskFilterValues {
   setTaskFilterPath: (pagePath: string) => void
   setPriorityFilter: (priorityFilter: TaskPriorityFilter) => void
   setTypeFilter: (typeFilter: TaskTypeFilter) => void
+  setDueFilter: (dueFilter: TaskDueFilter) => void
   setAssigneeFilter: (assigneeFilter: string) => void
   setLabelFilter: (labelFilter: string) => void
   setStateFilter: (stateFilter: TaskStateFilter) => void
@@ -91,6 +92,7 @@ export const useTaskFiltersStore = create<TaskFiltersState>((set) => ({
   setTaskFilterPath: (pagePath) => set((state) => (state.pagePath === pagePath ? state : { pagePath, ...defaultTaskFilters })),
   setPriorityFilter: (priorityFilter) => set({ priorityFilter }),
   setTypeFilter: (typeFilter) => set({ typeFilter }),
+  setDueFilter: (dueFilter) => set({ dueFilter }),
   setAssigneeFilter: (assigneeFilter) => set({ assigneeFilter }),
   setLabelFilter: (labelFilter) => set({ labelFilter }),
   setStateFilter: (stateFilter) => set({ stateFilter }),
